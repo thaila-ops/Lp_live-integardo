@@ -1,0 +1,20 @@
+node_modules/
+dist/
+.env
+/data/
+
+# Backend - arquivos privados
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.ndjson
+*.log
+node_modules/
+dist/
+backups/
