@@ -23,7 +23,19 @@ initializeDatabase();
 // Configuracao das sessoes
 const sessionStore = new SQLiteSessionStore();
 
+// Limpeza inicial
 sessionStore.clearExpired();
+
+// Limpeza automatica a cada 15 minutos
+const sessionCleanupInterval = setInterval(() => {
+    try {
+        sessionStore.clearExpired();
+    } catch {
+        console.error('Erro ao limpar sessoes expiradas.');
+    }
+}, 15 * 60 * 1000);
+
+sessionCleanupInterval.unref();
 
 const sessionSecret = process.env.SESSION_SECRET;
 
@@ -146,6 +158,8 @@ const server = app.listen(PORT, HOST, () => {
 
 // Encerramento seguro
 function shutdown() {
+    clearInterval(sessionCleanupInterval);
+
     server.close(() => {
         db.close();
         process.exit(0);

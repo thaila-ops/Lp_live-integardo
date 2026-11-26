@@ -1,3 +1,4 @@
+
 import { validateLead } from '../utils/validators.mjs';
 import { createLead } from '../services/lead.service.mjs';
 
@@ -20,7 +21,16 @@ export function registerLead(req, res) {
             message: 'Inscrição realizada com sucesso!',
         });
 
-    } catch {
+    } catch (error) {
+
+        if (error && error.errcode === 2067) {
+            return res.status(409).json({
+                success: false,
+                code: 'DUPLICATE_LEAD',
+                error: 'Já existe uma inscrição para esta live com os dados informados.',
+            });
+        }
+
         console.error('Falha interna ao registrar lead.');
 
         return res.status(500).json({

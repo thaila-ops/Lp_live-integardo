@@ -65,8 +65,14 @@ export function initializeDatabase() {
             expires_at INTEGER NOT NULL
         );
 
-        CREATE INDEX IF NOT EXISTS idx_leads_email
+               CREATE INDEX IF NOT EXISTS idx_leads_email
             ON leads(email);
+
+        CREATE UNIQUE INDEX IF NOT EXISTS ux_leads_curso_email
+            ON leads(curso_slug, LOWER(TRIM(email)));
+
+        CREATE UNIQUE INDEX IF NOT EXISTS ux_leads_curso_whatsapp
+            ON leads(curso_slug, whatsapp);
 
         CREATE INDEX IF NOT EXISTS idx_leads_status
             ON leads(status);

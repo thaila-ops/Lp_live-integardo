@@ -1,6 +1,20 @@
 import session from 'express-session';
 import db from './connection.mjs';
 
+const SESSION_MAX_AGE = 8 * 60 * 60 * 1000;
+
+function getExpiration(data) {
+    const expires = data.cookie?.expires
+        ? new Date(data.cookie.expires).getTime()
+        : Date.now() + SESSION_MAX_AGE;
+
+    if (!Number.isFinite(expires)) {
+        throw new Error('Expiracao de sessao invalida.');
+    }
+
+    return expires;
+}
+
 export class SQLiteSessionStore extends session.Store {
 
     get(sid, callback) {
@@ -12,9 +26,9 @@ export class SQLiteSessionStore extends session.Store {
                 AND expires_at > ?
             `).get(sid, Date.now());
 
-            const data = row ?
-                JSON.parse(row.session_data) :
-                null;
+            const data = row
+                ? JSON.parse(row.session_data)
+                : null;
 
             callback(null, data);
 
@@ -25,9 +39,11 @@ export class SQLiteSessionStore extends session.Store {
 
     set(sid, data, callback = () => {}) {
         try {
-            const expires = (data.cookie && data.cookie.expires) ?
-                new Date(data.cookie.expires).getTime() :
-                Date.now() + 28800000;
+            const expires = getExpiration(data);
+
+            if (expires <= Date.now()) {
+                return this.destroy(sid, callback);
+            }
 
             db.prepare(`
                 INSERT INTO sessions (
@@ -66,8 +82,37 @@ export class SQLiteSessionStore extends session.Store {
         }
     }
 
-    touch(sid, data, callback) {
-        this.set(sid, data, callback);
+    touch(sid, data, callback = () => {}) {
+        try {
+            const expires = getExpiration(data);
+            const now = Date.now();
+
+            if (expires <= now) {
+                return this.destroy(sid, callback);
+            }
+
+            db.prepare(`
+                UPDATE sessions
+                SET expires_at = ?,
+                    session_data = json_set(
+                        session_data,
+                        '$.cookie',
+                        json(?)
+                    )
+                WHERE sid = ?
+                AND expires_at > ?
+            `).run(
+                expires,
+                JSON.stringify(data.cookie),
+                sid,
+                now
+            );
+
+            callback(null);
+
+        } catch (error) {
+            callback(error);
+        }
     }
 
     clearExpired() {

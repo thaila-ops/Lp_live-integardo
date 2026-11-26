@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 
 import {
@@ -5,13 +6,26 @@ import {
     MessageCircle,
     Users,
     ChevronLeft,
-    ChevronRight
+    ChevronRight,
+    FileSpreadsheet,
+    Contact,
+    Copy,
+    Loader2,
+    CheckCircle,
+    AlertCircle
 } from 'lucide-react';
 
 import type {
     Lead,
     LeadStatus
 } from '../types/admin.types';
+
+import { exportExcel } from '../utils/exportExcel';
+
+import {
+    exportContacts,
+    copyPhoneNumbers
+} from '../utils/exportContacts';
 
 interface LeadsTableProps {
     leads: Lead[];
@@ -30,7 +44,6 @@ const courseNames: Record<string, string> = {
 };
 
 function formatDate(value: string) {
-
     const date = new Date(
         value.replace(' ', 'T') + 'Z'
     );
@@ -47,7 +60,6 @@ function formatDate(value: string) {
 }
 
 function normalizeText(value: string) {
-
     return value
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
@@ -62,6 +74,17 @@ export default function LeadsTable({
     const [status, setStatus] = useState('');
     const [course, setCourse] = useState('');
     const [page, setPage] = useState(1);
+
+    const [selectedIds, setSelectedIds] =
+        useState<number[]>([]);
+
+    const [exporting, setExporting] =
+        useState(false);
+
+    const [message, setMessage] = useState<{
+        type: 'success' | 'error';
+        text: string;
+    } | null>(null);
 
     const pageSize = 10;
 
@@ -112,11 +135,125 @@ export default function LeadsTable({
         currentPage * pageSize
     );
 
+    const selectedLeads = filtered.filter(
+        (lead) => selectedIds.includes(lead.id)
+    );
+
+    const allSelected =
+        filtered.length > 0 &&
+        filtered.every(
+            (lead) => selectedIds.includes(lead.id)
+        );
+
+    const excelLeads =
+        selectedLeads.length > 0
+            ? selectedLeads
+            : filtered;
+
+    function resetSelection() {
+        setSelectedIds([]);
+        setMessage(null);
+        setPage(1);
+    }
+
     function clearFilters() {
         setSearch('');
         setStatus('');
         setCourse('');
-        setPage(1);
+        resetSelection();
+    }
+
+    function toggleLead(id: number) {
+        setSelectedIds((previous) =>
+            previous.includes(id)
+                ? previous.filter((item) => item !== id)
+                : [...previous, id]
+        );
+
+        setMessage(null);
+    }
+
+    function toggleAll() {
+        setSelectedIds(
+            allSelected
+                ? []
+                : filtered.map((lead) => lead.id)
+        );
+
+        setMessage(null);
+    }
+
+    async function handleExcel() {
+        if (excelLeads.length === 0) return;
+
+        setExporting(true);
+        setMessage(null);
+
+        try {
+            await exportExcel(excelLeads);
+
+            setMessage({
+                type: 'success',
+                text: `Arquivo Excel gerado com ${excelLeads.length} inscritos.`
+            });
+
+        } catch (error) {
+           console.error('Falha na exportação Excel:', error);
+
+            setMessage({
+                type: 'error',
+                text: 'Não foi possível gerar a planilha.'
+            });
+
+        } finally {
+            setExporting(false);
+        }
+    }
+
+    function handleContacts() {
+        if (selectedLeads.length === 0) return;
+
+        setMessage(null);
+
+        try {
+            exportContacts(selectedLeads);
+
+            setMessage({
+                type: 'success',
+                text: 'Arquivo de contatos gerado com sucesso!'
+            });
+
+        } catch (error) {
+            setMessage({
+                type: 'error',
+                text: error instanceof Error
+                    ? error.message
+                    : 'Não foi possível exportar os contatos.'
+            });
+        }
+    }
+
+    async function handleCopy() {
+        if (selectedLeads.length === 0) return;
+
+        setMessage(null);
+
+        try {
+            const count = await copyPhoneNumbers(
+                selectedLeads
+            );
+
+            setMessage({
+                type: 'success',
+                text: `${count} números copiados com sucesso!`
+            });
+
+        } catch (error) {
+            setMessage({
+                type: 'error',
+                text: 'Não foi possível copiar os números. Verifique a permissão do navegador.'
+            });
+        }
     }
 
     return (
@@ -124,21 +261,67 @@ export default function LeadsTable({
 
             <div className="border-b border-gray-100 p-6">
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-4">
 
-                    <div className="rounded-xl bg-purple-50 p-3 text-integrado-primary">
-                        <Users size={23} />
+                    <div className="flex items-center gap-3">
+
+                        <div className="rounded-xl bg-purple-50 p-3 text-integrado-primary">
+                            <Users size={23} />
+                        </div>
+
+                        <div>
+                            <h3 className="text-lg font-bold text-integrado-deep">
+                                Gerenciamento de inscritos
+                            </h3>
+
+                            <p className="mt-1 text-sm text-gray-500">
+                                {filtered.length} de {leads.length} registros
+                            </p>
+                        </div>
+
                     </div>
 
-                    <div>
+                    <div className="flex flex-wrap items-center gap-2">
 
-                        <h3 className="text-lg font-bold text-integrado-deep">
-                            Gerenciamento de inscritos
-                        </h3>
+                        <button
+                            type="button"
+                            onClick={handleExcel}
+                            disabled={exporting || excelLeads.length === 0}
+                            className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-4 py-3 text-sm font-semibold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            {exporting ? (
+                                <Loader2
+                                    size={18}
+                                    className="animate-spin"
+                                />
+                            ) : (
+                                <FileSpreadsheet size={18} />
+                            )}
 
-                        <p className="mt-1 text-sm text-gray-500">
-                            {filtered.length} de {leads.length} registros
-                        </p>
+                            {exporting
+                                ? 'Exportando...'
+                                : 'Exportar Excel'}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleContacts}
+                            disabled={selectedLeads.length === 0 || exporting}
+                            className="inline-flex items-center gap-2 rounded-xl bg-green-50 px-4 py-3 text-sm font-semibold text-green-700 transition hover:bg-green-100 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            <Contact size={18} />
+                            Exportar WhatsApp
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={handleCopy}
+                            disabled={selectedLeads.length === 0 || exporting}
+                            className="inline-flex items-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                            <Copy size={18} />
+                            Copiar números
+                        </button>
 
                     </div>
 
@@ -160,7 +343,7 @@ export default function LeadsTable({
                             value={search}
                             onChange={(e) => {
                                 setSearch(e.target.value);
-                                setPage(1);
+                                resetSelection();
                             }}
                             className="w-full rounded-xl border border-gray-200 py-3 pl-10 pr-3 text-sm outline-none focus:border-purple-500"
                         />
@@ -172,17 +355,21 @@ export default function LeadsTable({
                         value={status}
                         onChange={(e) => {
                             setStatus(e.target.value);
-                            setPage(1);
+                            resetSelection();
                         }}
                         className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm text-gray-600"
                     >
-
                         <option value="">Todos os status</option>
                         <option value="Novo">Novo</option>
-                        <option value="Em atendimento">Em atendimento</option>
-                        <option value="Convertido">Convertido</option>
-                        <option value="Finalizado">Finalizado</option>
-
+                        <option value="Em atendimento">
+                            Em atendimento
+                        </option>
+                        <option value="Convertido">
+                            Convertido
+                        </option>
+                        <option value="Finalizado">
+                            Finalizado
+                        </option>
                     </select>
 
                     <select
@@ -190,23 +377,17 @@ export default function LeadsTable({
                         value={course}
                         onChange={(e) => {
                             setCourse(e.target.value);
-                            setPage(1);
+                            resetSelection();
                         }}
                         className="w-full rounded-xl border border-gray-200 bg-white px-3 py-3 text-sm text-gray-600"
                     >
-
                         <option value="">Todos os cursos</option>
 
                         {courses.map((item) => (
-
                             <option key={item} value={item}>
-
                                 {courseNames[item] || item}
-
                             </option>
-
                         ))}
-
                     </select>
 
                     <button
@@ -219,22 +400,116 @@ export default function LeadsTable({
 
                 </div>
 
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-purple-50 px-4 py-3">
+
+                    <span className="text-sm font-medium text-integrado-primary">
+                        {selectedLeads.length} inscritos selecionados
+                    </span>
+
+                    <span className="text-xs text-gray-600">
+                        Excel: {excelLeads.length} registros para exportação
+                    </span>
+
+                    <div className="flex items-center gap-4">
+
+                        <button
+                            type="button"
+                            onClick={toggleAll}
+                            disabled={filtered.length === 0}
+                            className="text-xs font-semibold text-integrado-primary hover:underline disabled:opacity-40"
+                        >
+                            {allSelected
+                                ? 'Desmarcar todos'
+                                : 'Selecionar todos os resultados'}
+                        </button>
+
+                        {selectedLeads.length > 0 && (
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    setSelectedIds([]);
+                                    setMessage(null);
+                                }}
+                                className="text-xs font-medium text-gray-500 hover:underline"
+                            >
+                                Limpar seleção
+                            </button>
+                        )}
+
+                    </div>
+
+                </div>
+
+                {message && (
+                    <div
+                        role={message.type === 'error' ? 'alert' : 'status'}
+                        className={`mt-4 flex items-center gap-2 rounded-xl p-3 text-sm ${
+                            message.type === 'success'
+                                ? 'bg-green-50 text-green-700'
+                                : 'bg-red-50 text-red-700'
+                        }`}
+                    >
+                        {message.type === 'success' ? (
+                            <CheckCircle size={18} />
+                        ) : (
+                            <AlertCircle size={18} />
+                        )}
+
+                        {message.text}
+                    </div>
+                )}
+
             </div>
 
             <div className="overflow-x-auto">
 
-                <table className="w-full min-w-[1050px] text-left text-sm">
+                <table className="w-full min-w-[1100px] text-left text-sm">
 
                     <thead className="bg-gray-50 text-xs uppercase tracking-wide text-gray-500">
 
                         <tr>
-                            <th className="px-6 py-4">Inscrito</th>
-                            <th className="px-4 py-4">WhatsApp</th>
-                            <th className="px-4 py-4">Graduação</th>
-                            <th className="px-4 py-4">Curso</th>
-                            <th className="px-4 py-4">Inscrição</th>
-                            <th className="px-4 py-4">Status</th>
-                            <th className="px-4 py-4">Contato</th>
+
+                            <th className="px-4 py-4">
+
+                                <input
+                                    type="checkbox"
+                                    aria-label="Selecionar todos os resultados filtrados"
+                                    checked={allSelected}
+                                    disabled={filtered.length === 0}
+                                    onChange={toggleAll}
+                                    className="h-4 w-4 cursor-pointer accent-purple-700"
+                                />
+
+                            </th>
+
+                            <th className="px-6 py-4">
+                                Inscrito
+                            </th>
+
+                            <th className="px-4 py-4">
+                                WhatsApp
+                            </th>
+
+                            <th className="px-4 py-4">
+                                Graduação
+                            </th>
+
+                            <th className="px-4 py-4">
+                                Curso
+                            </th>
+
+                            <th className="px-4 py-4">
+                                Inscrição
+                            </th>
+
+                            <th className="px-4 py-4">
+                                Status
+                            </th>
+
+                            <th className="px-4 py-4">
+                                Contato
+                            </th>
+
                         </tr>
 
                     </thead>
@@ -245,17 +520,31 @@ export default function LeadsTable({
 
                             <tr
                                 key={lead.id}
-                                className="transition hover:bg-gray-50"
+                                className={`transition ${
+                                    selectedIds.includes(lead.id)
+                                        ? 'bg-purple-50'
+                                        : 'hover:bg-gray-50'
+                                }`}
                             >
+
+                                <td className="px-4 py-5">
+
+                                    <input
+                                        type="checkbox"
+                                        aria-label={`Selecionar ${lead.nome}`}
+                                        checked={selectedIds.includes(lead.id)}
+                                        onChange={() => toggleLead(lead.id)}
+                                        className="h-4 w-4 cursor-pointer accent-purple-700"
+                                    />
+
+                                </td>
 
                                 <td className="px-6 py-5">
 
                                     <div className="flex items-center gap-3">
 
                                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 font-bold text-integrado-primary">
-
                                             {lead.nome.charAt(0).toUpperCase()}
-
                                         </div>
 
                                         <div>
@@ -312,10 +601,8 @@ export default function LeadsTable({
                                             aria-label={`Contatar ${lead.nome} pelo WhatsApp`}
                                             className="inline-flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2 text-xs font-semibold text-green-700 transition hover:bg-green-100"
                                         >
-
                                             <MessageCircle size={16} />
                                             Contatar
-
                                         </a>
 
                                     ) : (
@@ -337,7 +624,7 @@ export default function LeadsTable({
                             <tr>
 
                                 <td
-                                    colSpan={7}
+                                    colSpan={8}
                                     className="px-6 py-16 text-center text-gray-400"
                                 >
                                     Nenhum inscrito encontrado.
@@ -358,18 +645,14 @@ export default function LeadsTable({
                 <p className="text-xs text-gray-500">
 
                     Mostrando {
-
                         filtered.length === 0
                             ? 0
                             : (currentPage - 1) * pageSize + 1
-
                     } até {
-
                         Math.min(
                             currentPage * pageSize,
                             filtered.length
                         )
-
                     } de {filtered.length} inscritos
 
                 </p>
