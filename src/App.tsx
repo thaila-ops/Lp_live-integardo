@@ -9,10 +9,10 @@ import LeadForm from './components/forms/LeadForm';
 const meetLink = 'https://meet.google.com/hno-mscv-bhq';
 
 const topics = [
-  { number: '01', title: 'Metodologia da pós', text: 'Conheça como as aulas e a experiência de aprendizagem são organizadas.' },
-  { number: '02', title: 'Planos de estágio', text: 'Entenda as possibilidades de estágio ligadas à formação.' },
-  { number: '03', title: 'Depoimentos dos alunos', text: 'Ouça relatos de quem já está vivendo a pós-graduação.' },
-  { number: '04', title: 'Bate-papo e dúvidas', text: 'Converse com a coordenação e os alunos em um encontro ao vivo.' },
+  { number: '01', title: 'Os desafios da urgência e emergência', text: 'Entenda os desafios de atuar em situações críticas e tomar decisões rápidas.' },
+  { number: '02', title: 'O preparo que faz a diferença', text: 'Descubra quais conhecimentos e competências fazem diferença na atuação profissional.' },
+  { number: '03', title: 'Da teoria à prática profissional', text: 'Conheça as possibilidades de vivenciar o aprendizado e desenvolver segurança na prática.' },
+  { number: '04', title: 'Experiências e próximos passos', text: 'Ouça quem já está na formação, converse com a coordenação e esclareça suas dúvidas.' },
 ];
 
 function App() {
@@ -74,12 +74,12 @@ function App() {
                   <p className="mt-2 text-xs font-semibold leading-relaxed text-white/85 sm:text-sm">Enfermeiro especialista em Urgência e Emergência<br className="hidden sm:block" /> Mestre e Doutor em Promoção da Saúde</p>
                 </div>
               </div>
-              <p className="max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl">Ao vivo com o convidado Dr. Roney Nogueira. Conheça a metodologia, os planos de estágio e uma oferta especial para 2027.</p>
+              <p className="max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl">Ao vivo com o Cordenador da Pós o Dr. Roney Nogueira. Conheça a metodologia, os planos de estágio e uma oferta especial para 2027.</p>
               <div className="grid max-w-xl gap-3 pt-2 sm:grid-cols-2">
                 <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm"><CalendarDays className="shrink-0 text-integrado-lilac-intense" size={22} /><div><span className="block text-xs text-white/65">QUINTA-FEIRA</span><strong className="mt-1 block">10 de dezembro de 2026</strong></div></div>
                 <div className="flex items-center gap-3 rounded-xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm"><Clock3 className="shrink-0 text-integrado-lilac-intense" size={22} /><div><span className="block text-xs text-white/65">HORÁRIO DE BRASÍLIA</span><strong className="mt-1 block">19h30 às 20h30</strong></div></div>
               </div>
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm text-white/75"><span className="inline-flex items-center gap-2"><Check size={16} className="text-integrado-lilac-intense" /> Online pelo Google Meet</span><span className="inline-flex items-center gap-2"><Check size={16} className="text-integrado-lilac-intense" /> Oferta especial para participantes</span></div>
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 text-sm text-white/75"><span className="inline-flex items-center gap-2"><Check size={16} className="text-integrado-lilac-intense" /> Online pelo Google Meet</span><span className="inline-flex items-center gap-2"></span></div>
             </div>
 
             <div className="lg:col-span-5"><LeadForm id="inscricao" /></div>
@@ -87,8 +87,8 @@ function App() {
         </section>
 
         <section id="sobre" className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[.85fr_1.15fr] lg:items-center lg:py-20">
-          <div><span className="inline-block rounded-full bg-integrado-lavender px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-integrado-primary">Uma hora para conhecer de perto</span><h2 className="mt-5 text-3xl font-extrabold leading-tight text-integrado-deep sm:text-4xl">Da metodologia da pós à experiência de quem já está cursando.</h2></div>
-          <div className="rounded-2xl border border-integrado-lilac-light bg-white p-6 shadow-lg sm:p-8"><p className="text-lg leading-relaxed text-gray-700">O coordenador da pós-graduação, <strong className="text-integrado-deep">Dr. Roney Nogueira</strong>, estará ao vivo com alunos do curso para apresentar a formação, conversar sobre os planos de estágio e responder às suas dúvidas.</p><p className="mt-4 font-semibold text-integrado-primary">E quem participar conhecerá condições especiais para a oferta de 2027.</p><a onClick={openRegistration} href="#inscricao" className="mt-6 inline-flex items-center gap-2 font-bold text-integrado-vibrant hover:underline">Reserve sua participação <ArrowDown size={17} /></a></div>
+          <div><span className="inline-block rounded-full bg-integrado-lavender px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-integrado-primary">Uma hora para conhecer de perto</span><h2 className="mt-5 text-3xl font-extrabold leading-tight text-integrado-deep sm:text-4xl">QUANDO CADA SEGUNDO IMPORTA Estar preparado transforma a maneira de agir</h2></div>
+          <div className="rounded-2xl border border-integrado-lilac-light bg-white p-6 shadow-lg sm:p-8"><p className="text-lg leading-relaxed text-gray-700">Na urgência e emergência, cada decisão pode mudar o rumo de uma situação. Mais do que agir rapidamente, é preciso ter conhecimento, segurança e capacidade para tomar decisões assertivas mesmo diante de cenários imprevisíveis. uma conversa sobre os desafios da atuação profissional, a importância do preparo e o que faz a diferença quando cada segundo conta.</p><p className="mt-4 font-semibold text-integrado-primary">Participe dessa conversa ao vivo </p><a onClick={openRegistration} href="#inscricao" className="mt-6 inline-flex items-center gap-2 font-bold text-integrado-vibrant hover:underline">Reserve sua participação <ArrowDown size={17} /></a></div>
         </section>
 
         <section id="programacao" className="bg-integrado-lavender/65 py-16 lg:py-20">
