@@ -1,20 +1,23 @@
+# Dependencias e compilacao
 node_modules/
 dist/
-.env
-/data/
 
-# Backend - arquivos privados
-.env
-.env.*
+# Variaveis de ambiente
+.env*
 !.env.example
+!.env.production.example
+
+# Banco de dados e arquivos privados
 data/
+backups/
 *.db
 *.db-wal
 *.db-shm
 *.sqlite
+*.sqlite-wal
+*.sqlite-shm
 *.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
 *.ndjson
 *.log
-node_modules/
-dist/
-backups/
