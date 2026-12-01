@@ -1,5 +1,6 @@
 
 import { useRef, useState } from 'react';
+import { API_URL } from '../../config/api';
 
 type FormData = {
     nome: string;
@@ -192,7 +193,7 @@ function LeadForm({ id = 'inscricao' }: { id?: string }) {
             );
 
             const response = await fetch(
-                `${import.meta.env.BASE_URL}api/contatos`,
+    `${API_URL}/contatos`,
                 {
                     method: 'POST',
 
@@ -200,7 +201,7 @@ function LeadForm({ id = 'inscricao' }: { id?: string }) {
                         'Content-Type': 'application/json'
                     },
 
-                    credentials: 'same-origin',
+                    credentials: 'omit',
                     cache: 'no-store',
 
                     body: JSON.stringify({
